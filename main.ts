@@ -9,9 +9,13 @@ import { join } from "node:path";
 const botDir = process.env.MAKEFUN_BOT_DIR ?? ".";
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "out";
 const raw = readFileSync(join(botDir, "POSTS.json"), "utf8");
-const posts: unknown = JSON.parse(raw);
+const parsed: unknown = JSON.parse(raw);
+const posts: unknown =
+  parsed !== null && typeof parsed === "object" && "posts" in parsed
+    ? (parsed as { posts: unknown }).posts
+    : null;
 if (!Array.isArray(posts) || posts.length < 1 || posts.length > 4) {
-  throw new Error("POSTS.json must list 1 to 4 post addresses");
+  throw new Error('POSTS.json must be {"posts": [1 to 4 post addresses]}');
 }
 for (const p of posts) {
   if (typeof p !== "string" || !/^https:\/\/x\.com\/[^/]+\/status\/\d+$/.test(p)) {
